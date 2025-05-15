@@ -58,6 +58,18 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "Error: %s\n", err.Error())
 		return
 	}
+	keys := make([]string, 0, len(r.Header))
+	for key := range r.Header {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	if debug {
+		log.Printf("| %s | %s | %s", r.RemoteAddr, r.Method, r.RequestURI)
+		log.Printf("Host: %s\n", r.Host)
+		for _, v := range keys {
+			log.Printf("%s:%s\n", v, r.Header.Get(v))
+		}
+	}
 
 	for _, msg := range messages {
 		fmt.Fprintf(w, "%s\n", msg)
@@ -68,23 +80,9 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "Protocol: %s\n", r.Proto)
 	fmt.Fprintf(w, "Path: %s\n", r.URL.Path)
 
-	keys := make([]string, 0, len(r.Header))
-	for key := range r.Header {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-
 	fmt.Fprintf(w, "Headers:\n")
 	for _, v := range keys {
 		fmt.Fprintf(w, "%s:%s\n", v, r.Header.Get(v))
-	}
-
-	if debug {
-		log.Printf("| %s | %s | %s", r.RemoteAddr, r.Method, r.RequestURI)
-		log.Printf("Host: %s\n", r.Host)
-		for _, v := range keys {
-			log.Printf("%s:%s\n", v, r.Header.Get(v))
-		}
 	}
 
 	if allowSleep {
